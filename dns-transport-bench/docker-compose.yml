@@ -1,0 +1,96 @@
+# DNS transport comparison lab: classic (UDP/TCP 53) vs DoT vs DoH vs DoQ
+# Topology:  client -> resolver-<transport> -> auth (bench.test zone)
+name: dns-transport-bench
+
+x-unbound: &unbound
+  build: ./services/unbound
+  image: dns-bench/unbound:local
+  depends_on: [auth]
+  restart: unless-stopped
+
+services:
+  # Authoritative server for the synthetic zone "bench.test"
+  auth:
+    build: ./services/auth
+    image: dns-bench/auth:local
+    container_name: dns-auth
+    networks:
+      dnsnet: { ipv4_address: 172.30.0.10 }
+    restart: unless-stopped
+
+  # Classic DNS (Do53): UDP + TCP on port 53
+  resolver-classic:
+    <<: *unbound
+    container_name: dns-classic
+    volumes:
+      - ./services/unbound/classic.conf:/etc/unbound/unbound.conf:ro
+    ports: ["5301:53/udp", "5301:53/tcp"]
+    networks:
+      dnsnet: { ipv4_address: 172.30.0.11 }
+
+  # DNS over TLS (RFC 7858): TCP 853
+  resolver-dot:
+    <<: *unbound
+    container_name: dns-dot
+    volumes:
+      - ./services/unbound/dot.conf:/etc/unbound/unbound.conf:ro
+      - ./certs:/certs:ro
+    ports: ["8531:853/tcp"]
+    networks:
+      dnsnet: { ipv4_address: 172.30.0.12 }
+
+  # DNS over HTTPS (RFC 8484): TCP 443, path /dns-query
+  resolver-doh:
+    <<: *unbound
+    container_name: dns-doh
+    volumes:
+      - ./services/unbound/doh.conf:/etc/unbound/unbound.conf:ro
+      - ./certs:/certs:ro
+    ports: ["8443:443/tcp"]
+    networks:
+      dnsnet: { ipv4_address: 172.30.0.13 }
+
+  # DNS over QUIC (RFC 9250): UDP 853. Uses AdGuard dnsproxy as the DoQ front-end,
+  # forwarding to resolver-classic (see README "Known confounds").
+  resolver-doq:
+    image: adguard/dnsproxy:latest
+    container_name: dns-doq
+    depends_on: [resolver-classic]
+    command:
+      - "--listen=0.0.0.0"
+      - "--quic-port=853"
+      - "--tls-crt=/certs/server.crt"
+      - "--tls-key=/certs/server.key"
+      - "--upstream=udp://172.30.0.11:53"
+    volumes:
+      - ./certs:/certs:ro
+    ports: ["8532:853/udp"]
+    networks:
+      dnsnet: { ipv4_address: 172.30.0.14 }
+    restart: unless-stopped
+
+  # Test client: kdig, dig, q, Python + dnspython (DoT/DoH/DoQ)
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    image: dns-bench/client:local
+    container_name: dns-client
+    depends_on: [resolver-classic, resolver-dot, resolver-doh, resolver-doq]
+    command: ["sleep", "infinity"]
+    # NET_ADMIN lets the client apply tc/netem (latency, loss) later in the project
+    cap_add: [NET_ADMIN]
+    volumes:
+      - ./harness:/harness
+      - ./results:/results
+      - ./certs:/certs:ro
+    working_dir: /harness
+    networks:
+      dnsnet: { ipv4_address: 172.30.0.20 }
+
+networks:
+  dnsnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

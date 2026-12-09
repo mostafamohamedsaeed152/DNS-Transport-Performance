@@ -1,0 +1,13 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate lab certs
+        run: ./scripts/gen-certs.sh
+      - name: Validate compose file
+        run: docker compose config -q
+      - name: Build images
+        run: docker compose build

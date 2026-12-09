@@ -1,0 +1,7 @@
+$ORIGIN bench.test.
+$TTL 300
+@     IN SOA ns1.bench.test. admin.bench.test. ( 1 3600 600 86400 300 )
+@     IN NS  ns1.bench.test.
+ns1   IN A   172.30.0.10
+www   IN A   192.0.2.1
+$GENERATE 1-250 host$ IN A 192.0.2.$
