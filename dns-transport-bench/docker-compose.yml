@@ -18,6 +18,25 @@ services:
       dnsnet: { ipv4_address: 172.30.0.10 }
     restart: unless-stopped
 
+
+  # Web dashboard: same image as the client, so it has dnspython, tc and the CA
+  dashboard:
+    image: dns-bench/client:local
+    container_name: dns-dashboard
+    depends_on: [resolver-classic, resolver-dot, resolver-doh, resolver-doq]
+    command: ["python", "/dashboard/server.py"]
+    cap_add: [NET_ADMIN]
+    environment:
+      PYTHONPATH: /harness
+    volumes:
+      - ./harness:/harness:ro
+      - ./dashboard:/dashboard:ro
+      - ./certs:/certs:ro
+    working_dir: /harness
+    ports: ["8080:8080"]
+    networks:
+      dnsnet: { ipv4_address: 172.30.0.21 }
+
   # Classic DNS (Do53): UDP + TCP on port 53
   resolver-classic:
     <<: *unbound

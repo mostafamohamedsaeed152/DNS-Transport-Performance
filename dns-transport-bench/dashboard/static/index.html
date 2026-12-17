@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS transport dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>DNS transport dashboard</h1>
+    <p class="sub">Look up a domain over plain DNS, DNS-over-TLS, DNS-over-HTTPS and DNS-over-QUIC in our Docker lab, then measure latency and overhead.</p>
+  </header>
+
+  <section class="card" aria-label="Lookup">
+    <div class="row">
+      <div class="field grow"><label for="name">Domain</label><input id="name" type="text" value="example.com" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="runs">Repeats</label>
+        <select id="runs"><option>5</option><option selected>10</option><option>20</option></select></div>
+      <label class="check"><input id="ov" type="checkbox" checked> Measure overhead <span class="hint">(packets and bytes, ~5 s per transport)</span></label>
+    </div>
+    <div class="chips">Examples:
+      <button class="chip" data-n="example.com">example.com</button>
+      <button class="chip" data-n="google.com">google.com</button>
+      <button class="chip" data-n="wikipedia.org">wikipedia.org</button>
+      <button class="chip" data-n="host1.bench.test">host1.bench.test (lab zone)</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Network conditions">
+    <h2>Network conditions <span class="hint">between this dashboard and the four resolvers</span></h2>
+    <div class="row">
+      <div class="field grow"><label for="delay">Round-trip delay: <b id="dv">0</b> ms</label><input id="delay" type="range" min="0" max="200" step="10" value="0"></div>
+      <div class="field grow"><label for="loss">Packet loss: <b id="lv">0</b> %</label><input id="loss" type="range" min="0" max="10" step="1" value="0"></div>
+      <div class="btns"><button id="apply" class="btn">Apply</button><button id="reset" class="btn ghost">Reset</button></div>
+    </div>
+    <div id="nstate" class="hint"></div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="single">Single transport</button>
+    <button role="tab" aria-selected="false" data-tab="compare">Compare</button>
+    <button role="tab" aria-selected="false" data-tab="enc">Encryption</button>
+  </div>
+
+  <!-- ===== Single transport ===== -->
+  <section id="tab-single" class="panel">
+    <div class="picker" id="picker"></div>
+    <div class="actionbar"><button id="s-go" class="btn">Run</button><span id="s-status" class="hint"></span></div>
+    <div id="s-err" class="err"></div>
+    <div id="s-out" hidden>
+      <div class="grid2">
+        <div class="card flat"><h2>Latency <span class="hint">milliseconds</span></h2>
+          <table id="s-lat"></table></div>
+        <div class="card flat"><h2>Overhead on the wire</h2>
+          <table id="s-ov"></table></div>
+      </div>
+      <div class="card flat"><h2>Answer</h2><div id="s-ans" class="mono"></div></div>
+      <div class="card flat"><h2>Every measured query <span class="hint">each dot is one query, the bar is the median</span></h2>
+        <div id="s-plot"></div></div>
+      <p class="hint">Cold = a new connection for every query (handshakes included). Warm = one connection reused. Overhead cold = the whole connection for one query; warm = the extra cost of one more query on an open connection. Bytes are full Ethernet frames, including ACK-only packets.</p>
+      <div id="s-note" class="note" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Compare ===== -->
+  <section id="tab-compare" class="panel" hidden>
+    <div class="actionbar">
+      <span class="lbl">Compare:</span>
+      <span id="c-sel" class="toggles"></span>
+      <button id="c-go" class="btn">Run comparison</button><span id="c-status" class="hint"></span>
+      <button id="c-csv" class="btn ghost right">Save CSV</button>
+    </div>
+    <div id="c-err" class="err"></div>
+    <div class="card flat">
+      <div class="seg" id="metric" role="radiogroup" aria-label="Chart metric">
+        <button role="radio" aria-checked="true" data-m="lat">Latency (ms)</button>
+        <button role="radio" aria-checked="false" data-m="bytes">Bytes on the wire</button>
+        <button role="radio" aria-checked="false" data-m="pkts">Packets</button>
+      </div>
+      <div id="c-chart"><p class="empty">Tick the transports you want and press “Run comparison”.</p></div>
+      <div class="legend"><span><i class="sw" style="background:var(--cold)"></i>Cold: new connection for every query</span><span><i class="sw" style="background:var(--c-dot)"></i>Warm: connection reused (Do53 has none)</span></div>
+    </div>
+    <div class="card flat"><div class="scroll"><table id="c-tbl"></table></div>
+      <p id="c-sum" class="sum"></p></div>
+    <div id="c-note" class="note" hidden></div>
+  </section>
+
+  <!-- ===== Encryption ===== -->
+  <section id="tab-enc" class="panel" hidden>
+    <div class="card flat">
+      <h2>What can someone on the network see?</h2>
+      <table class="enc">
+        <tr><td><i class="dot" style="background:var(--c-classic)"></i>Do53</td><td>Everything: the domain you asked for and the answer, in plain text.</td></tr>
+        <tr><td><i class="dot" style="background:var(--c-dot)"></i>DoT</td><td>That you talk to a resolver on port 853 (easy to spot and block). The query and answer are encrypted.</td></tr>
+        <tr><td><i class="dot" style="background:var(--c-doh)"></i>DoH</td><td>An HTTPS connection to the resolver on port 443; it looks like web traffic. The query and answer are encrypted.</td></tr>
+        <tr><td><i class="dot" style="background:var(--c-doq)"></i>DoQ</td><td>A QUIC connection to the resolver on UDP 853. The query and answer are encrypted.</td></tr>
+      </table>
+      <p class="hint">In all three encrypted cases the resolver's name is still visible during the handshake, and the resolver itself still sees your queries. Our packet captures confirm it: the queried name appears in the Do53 capture and in none of the others.</p>
+      <p class="hint">Encryption protects the path between you and the resolver. It does not hide what you ask from the resolver, and it does not protect the hop from the resolver to the authoritative servers.</p>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
