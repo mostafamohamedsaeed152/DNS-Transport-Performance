@@ -1,5 +1,10 @@
 # DNS transport comparison lab: classic (UDP/TCP 53) vs DoT vs DoH vs DoQ
-# Topology:  client -> resolver-<transport> -> auth (bench.test zone)
+#
+# Topology:  client / dashboard  ->  resolver-<transport>  ->  auth (bench.test zone)
+#
+# Every resolver uses the same cache settings and the same zone, so a difference
+# between two results comes from the transport and not from the data or the server.
+# Ports published on the host are for debugging only (5301, 8531, 8443, 8532).
 name: dns-transport-bench
 
 x-unbound: &unbound
@@ -18,8 +23,9 @@ services:
       dnsnet: { ipv4_address: 172.30.0.10 }
     restart: unless-stopped
 
-
-  # Web dashboard: same image as the client, so it has dnspython, tc and the CA
+  # Web dashboard: same image as the client, so it has dnspython, tc and the CA.
+  # harness/ and dashboard/ are mounted read-only; datasets/ is the one writable
+  # folder, so a dataset saved in the page survives a restart.
   dashboard:
     image: dns-bench/client:local
     container_name: dns-dashboard
@@ -28,10 +34,12 @@ services:
     cap_add: [NET_ADMIN]
     environment:
       PYTHONPATH: /harness
+      DATASET_DIR: /datasets
     volumes:
-      - ./harness:/harness:ro
-      - ./dashboard:/dashboard:ro
-      - ./certs:/certs:ro
+      - ./harness:/harness:ro      # bench.py, overhead.py (on PYTHONPATH)
+      - ./dashboard:/dashboard:ro  # server.py + static/ + built-in datasets
+      - ./datasets:/datasets       # saved datasets, writable
+      - ./certs:/certs:ro          # lab CA
     working_dir: /harness
     ports: ["8080:8080"]
     networks:

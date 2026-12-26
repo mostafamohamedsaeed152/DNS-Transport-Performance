@@ -5,9 +5,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Dataset cleaner unit tests
+        run: python3 -m unittest -v tests.test_dataset
+        working-directory: dns-transport-bench
       - name: Generate lab certs
         run: ./scripts/gen-certs.sh
+        working-directory: dns-transport-bench
       - name: Validate compose file
         run: docker compose config -q
+        working-directory: dns-transport-bench
       - name: Build images
         run: docker compose build
+        working-directory: dns-transport-bench

@@ -2,9 +2,10 @@
 certs/*
 !certs/.gitkeep
 
-# Benchmark output
+# Benchmark output. Reference runs that the report quotes are kept in git.
 results/*
 !results/.gitkeep
+!results/reference/
 
 # Python
 __pycache__/
@@ -18,3 +19,7 @@ __pycache__/
 .vscode/
 *.swp
 .env
+datasets/*
+!datasets/.gitkeep
+datasets/*
+!datasets/.gitkeep

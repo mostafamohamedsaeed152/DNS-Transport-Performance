@@ -1,68 +1,726 @@
-:root{--bg:#f6f7f9;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent-ink:#fff;
---warn:#92400e;--warnbg:#fffbeb;--bad:#b91c1c;--cold:#cbd5e1;--soft:#f3f4f6;
---c-classic:#6b7280;--c-dot:#2563eb;--c-doh:#d97706;--c-doq:#059669}
-:root[data-theme="dark"]{--bg:#0f1115;--card:#171a21;--ink:#e5e7eb;--mute:#9ca3af;--line:#2a2f3a;--accent:#60a5fa;--accent-ink:#0b1220;
---warn:#fbbf24;--warnbg:#2a2210;--bad:#f87171;--cold:#475569;--soft:#1e222b;
---c-classic:#9ca3af;--c-dot:#60a5fa;--c-doh:#fbbf24;--c-doq:#34d399}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#171a21;--ink:#e5e7eb;--mute:#9ca3af;--line:#2a2f3a;--accent:#60a5fa;--accent-ink:#0b1220;
---warn:#fbbf24;--warnbg:#2a2210;--bad:#f87171;--cold:#475569;--soft:#1e222b;
---c-classic:#9ca3af;--c-dot:#60a5fa;--c-doh:#fbbf24;--c-doq:#34d399}}
-*{box-sizing:border-box}
-html{color-scheme:light dark}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1020px;margin:0 auto;padding:24px 16px 56px}
-h1{font-size:24px;margin:0 0 4px}h2{font-size:15px;margin:0 0 12px}
-.sub{color:var(--mute);margin:0 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-.card.flat{margin-top:14px}
-.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
-.field{display:flex;flex-direction:column}.field.grow{flex:1;min-width:200px}
-label,.lbl{font-size:12px;color:var(--mute);margin-bottom:4px;display:block}
-input[type=text],select{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-input[type=range]{width:100%;accent-color:var(--accent)}
-.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin:0 0 8px}
-.hint{color:var(--mute);font-size:13px;font-weight:400}
-.btn{padding:9px 18px;border:1px solid transparent;border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
-.btn:hover{filter:brightness(1.08)}
-.btn.ghost{background:transparent;color:var(--accent);border-color:var(--line);font-weight:500}
-.btn:disabled{opacity:.5;cursor:wait}
-.btns{display:flex;gap:8px;margin-bottom:2px}
-.chips{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
-.chip{border:1px solid var(--line);background:transparent;color:var(--accent);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}
-.chip:hover{background:var(--soft)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* ==========================================================================
+   DNS transport dashboard - stylesheet
 
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:20px 0 0;flex-wrap:wrap}
-.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 16px;font:inherit;color:var(--mute);cursor:pointer;margin-bottom:-1px}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
-.panel{padding-top:14px}.panel[hidden]{display:none}
+   Layout is mobile first in spirit: everything stacks, and the two-column
+   arrangements are switched on at wider widths. Colours, type and spacing all
+   come from the custom properties in :root, so light and dark mode stay in step.
+   ========================================================================== */
 
-.picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
-.opt b{display:flex;align-items:center;gap:8px;font-size:16px}.opt span{display:block;color:var(--mute);font-size:13px;margin-top:4px}
-.opt[aria-checked=true]{border-color:var(--accent);background:var(--soft)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;flex:none}
-.actionbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
-.actionbar .right{margin-left:auto}
-.toggles{display:flex;gap:6px;flex-wrap:wrap}
-.tog{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer;display:inline-flex;align-items:center}
-.tog[aria-pressed=true]{color:var(--ink);border-color:var(--accent);background:var(--soft);font-weight:600}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:760px){.grid2{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:500;font-size:12px}
-tr:last-child td{border-bottom:0}
-.enc td{text-align:left;vertical-align:top;padding:10px 6px}.enc td:first-child{white-space:nowrap;font-weight:600}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
-.scroll{overflow-x:auto}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
-.seg button{background:none;border:0;padding:7px 14px;font:inherit;color:var(--mute);cursor:pointer;border-right:1px solid var(--line)}
-.seg button:last-child{border:0}.seg button[aria-checked=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:6px}
-.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
-.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:13px;margin-top:12px}
-.err{color:var(--bad);font-size:14px;white-space:pre-line;margin-top:6px}
-.sum{font-size:14px;margin:12px 0 0}.empty{color:var(--mute);text-align:center;padding:40px 0;margin:0}
-svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:12px system-ui,sans-serif}svg .m{fill:var(--mute)}svg .gl{stroke:var(--line)}
-@media(max-width:560px){main{padding:16px 12px 40px}h1{font-size:20px}}
+/* --- Theme: every colour used on the page lives here, once. --------------- */
+:root {
+  color-scheme: light;
+  --bg: #f4f7fb;
+  --bg-soft: #eef3f9;
+  --card: #ffffff;
+  --ink: #16202f;
+  --mute: #64748b;
+  --line: #e2e8f1;
+  --line-strong: #cfd9e6;
+  --accent: #0b7c88;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8f5f5;
+  --warn: #8a5310;
+  --warnbg: #fff7e8;
+  --bad: #b42332;
+  --cold: #c3cedd;
+  --shadow-sm: 0 1px 2px rgb(22 32 47 / 6%);
+  --shadow: 0 10px 30px rgb(22 32 47 / 7%);
+  /* One colour per transport, used by the picker, the toggles, the chart and the
+     dots in the text. app.js builds var(--c-<transport>) from these. */
+  --c-classic: #64748b;
+  --c-dot: #3978d4;
+  --c-doh: #cf8417;
+  --c-doq: #12876c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b1220;
+    --bg-soft: #111c2c;
+    --card: #141f2e;
+    --ink: #e6edf7;
+    --mute: #9fb0c5;
+    --line: #26374c;
+    --line-strong: #34495f;
+    --accent: #4fc3c5;
+    --accent-ink: #06202a;
+    --accent-soft: #17323c;
+    --warn: #f0c274;
+    --warnbg: #2c2517;
+    --bad: #ff8792;
+    --cold: #44586e;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+    --shadow: 0 10px 30px rgb(0 0 0 / 26%);
+    --c-classic: #9fb0c5;
+    --c-dot: #74a8ff;
+    --c-doh: #f0b552;
+    --c-doq: #4fd0a8;
+  }
+}
+
+/* --- Page frame ---------------------------------------------------------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse 60rem 24rem at 90% -6rem, rgb(11 124 136 / 10%), transparent 70%),
+    var(--bg);
+  color: var(--ink);
+  font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 22px 72px;
+}
+
+/* --- Header -------------------------------------------------------------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 22px;
+  padding: 26px 30px 28px;
+  border: 1px solid #14515d;
+  border-radius: 18px;
+  background: linear-gradient(112deg, #10323d, #0f6a6f 70%, #14867e);
+  box-shadow: var(--shadow);
+  color: #f2ffff;
+}
+
+/* The faint ring in the corner is decoration only. */
+.hero::after {
+  position: absolute;
+  top: -110px;
+  right: -50px;
+  width: 300px;
+  height: 300px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 30px rgb(255 255 255 / 4%), 0 0 0 64px rgb(255 255 255 / 3%);
+  content: "";
+  pointer-events: none;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #a9e3de;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .16em;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(25px, 3.4vw, 34px);
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+
+/* --- Cards --------------------------------------------------------------- */
+.card {
+  margin-bottom: 18px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Title plus one line of explanation, so every card says what it is for. */
+.card-head { margin-bottom: 14px; }
+.card-head h3 { margin-bottom: 0; }
+
+h2, h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.005em;
+}
+
+/* --- Chooser: the start of the page -------------------------------------- */
+/* The page opens on these two cards and renders one section below them. They are
+   the only way to pick a section, so they stay at the top: big cards to start with,
+   then a slim switch bar once one is showing. */
+.chooser { margin-bottom: 18px; }
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.choice {
+  display: flex;
+  min-height: 104px;
+  padding: 16px 18px;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+.choice:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.choice[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+
+.choice-kicker {
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.choice-title { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.choice-desc { color: var(--mute); font-size: 12.5px; line-height: 1.5; }
+
+/* Once a section is showing, the same two buttons shrink into a switch bar that
+   stays at the top of the page, so the other section is always one tap away. */
+.chooser.compact {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+}
+
+.chooser.compact .card-head { display: none; }
+.chooser.compact .choices { gap: 8px; }
+
+.chooser.compact .choice {
+  min-height: 0;
+  padding: 9px 16px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  gap: 8px;
+  border-radius: 999px;
+}
+
+.chooser.compact .choice-kicker,
+.chooser.compact .choice-desc { display: none; }
+
+.chooser.compact .choice-title { font-size: 14px; }
+
+/* The showing section is marked with a tick, so the state is not carried by colour
+   alone once the descriptions are hidden. */
+.chooser.compact .choice[aria-pressed=true] .choice-title::after {
+  margin-left: 8px;
+  color: var(--accent);
+  content: "✓";
+}
+
+/* The network-conditions card is moved into whichever section is showing; the slot
+   is a plain wrapper so the card keeps its own spacing. */
+.netem-slot { display: block; }
+
+/* --- Sections ------------------------------------------------------------ */
+/* One section is on the page at a time, under the chooser, with its own heading. */
+.section { margin-top: 22px; }
+
+.section-head {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.kicker {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .16em;
+}
+
+.section-head h2 {
+  margin: 0 0 6px;
+  font-size: clamp(20px, 2.4vw, 23px);
+  letter-spacing: -.02em;
+}
+
+
+
+/* --- Form controls ------------------------------------------------------- */
+/* Two columns by default: the domain box spans both, then repeats and mode sit
+   side by side, and so do delay and loss. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+/* The dataset card has three short controls that read best on one row. */
+.fields.three { grid-template-columns: 1fr; }
+
+/* Network conditions: two short number boxes and their two buttons on one line,
+   so the card stays a strip rather than a form. */
+.cond {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.cond .field { flex: 1 1 150px; max-width: 220px; }
+.cond .actionbar { margin: 0 0 1px; }
+
+.field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.field.grow { grid-column: 1 / -1; }
+
+label,
+.lbl {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+
+/* Small "fallback" marker next to a label. */
+.tag {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--mute);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+input[type=text],
+input[type=number],
+select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--bg-soft);
+  color: var(--ink);
+  font: inherit;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+input[type=text]:hover,
+input[type=number]:hover,
+select:hover { border-color: var(--accent); }
+
+input[type=text]:focus,
+input[type=number]:focus,
+select:focus { background: var(--card); }
+
+button { font: inherit; }
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgb(11 124 136 / 28%);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+/* Checkbox row. */
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 16px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 450;
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+/* The explanation under a checkbox label goes on its own line rather than running
+   on from the label text. */
+.check .hint { display: block; }
+
+/* --- Buttons ------------------------------------------------------------- */
+.btn {
+  min-height: 40px;
+  padding: 9px 17px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+
+.btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 4px 12px rgb(11 124 136 / 20%); }
+.btn:active { transform: none; }
+.btn:disabled { opacity: .55; cursor: progress; transform: none; box-shadow: none; }
+
+.btn.ghost {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.btn.ghost:hover { background: var(--accent-soft); }
+
+/* --- Dataset card -------------------------------------------------------- */
+/* A tinted panel, so it reads as a separate tool rather than part of the query. */
+.dataset-card {
+  border-color: var(--line-strong);
+  background: linear-gradient(180deg, var(--accent-soft), var(--card) 130px);
+}
+
+/* The line that appears when the import button is pressed: what the file must hold. */
+.guide {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+
+.guide p { margin: 0; }
+
+/* The loaded dataset is read-only, so its table is the whole control. */
+#dataset-status { margin: 12px 0 6px; }
+
+/* Cleaning report under the editor: what the cleaner kept, dropped and merged. */
+.report {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 12.5px;
+}
+
+.report.bad { border-left-color: var(--bad); }
+.report-head { margin: 0; font-weight: 650; }
+.report-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--mute);
+  font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace;
+}
+.report-list li { margin: 2px 0; overflow-wrap: anywhere; }
+.report-more { margin: 6px 0 0; color: var(--mute); font-size: 12px; }
+
+/* --- Transport cards (Section 1) ----------------------------------------- */
+/* Each card is a toggle: ticked cards are measured, unticked ones are not. */
+.picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.opt {
+  min-height: 108px;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+
+.opt:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.opt[aria-pressed=true] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), var(--shadow);
+}
+
+.opt[aria-pressed=false] { opacity: .62; }
+
+.opt b { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+
+/* The tick only shows on a ticked card, so "selected" is not carried by colour alone. */
+.opt .tick {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 11px;
+  line-height: 1;
+  place-items: center;
+  opacity: 0;
+}
+.opt[aria-pressed=true] .tick { opacity: 1; }
+.opt span { display: block; margin-top: 7px; color: var(--mute); font-size: 12px; line-height: 1.5; }
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  margin-right: 7px;
+  border-radius: 50%;
+}
+
+/* --- Action bars and toolbars -------------------------------------------- */
+.actionbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 4px;
+}
+
+/* Pushes a secondary action (Save CSV) to the far end of the row. */
+.actionbar .push,
+.toolbar-row .push { margin-left: auto; }
+
+.toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.toolbar-row .lbl { margin: 0 2px 0 0; }
+
+.toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tog {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--mute);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.tog:hover { color: var(--ink); }
+.tog[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 650; }
+
+/* Status text: fixed height so a run does not make the page jump. */
+.status { min-height: 1.2em; }
+.state { margin: 12px 0 0; color: var(--mute); font-size: 12.5px; }
+
+/* --- Results ------------------------------------------------------------- */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+th, td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+th:first-child, td:first-child { text-align: left; white-space: normal; }
+
+th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--card);
+  color: var(--mute);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+tbody tr:hover td { background: var(--bg-soft); }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* The latency table's second column is words, not a number. */
+#lat th:nth-child(2), #lat td:nth-child(2) { text-align: left; }
+
+/* Wide tables scroll sideways instead of squashing on a phone. */
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+.mono { font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+
+/* One answer line per transport, under the Answer heading. */
+.ans { margin: 0 0 8px; font-size: 13px; }
+.ans:last-child { margin-bottom: 0; }
+
+/* Heading above each per-transport dot plot. */
+.plot-title {
+  display: flex;
+  align-items: center;
+  margin: 18px 0 2px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.plot-title:first-child { margin-top: 0; }
+
+/* The fallback transport row in Section 2 sits on one line with its label. */
+.fallback-row { margin-top: 16px; }
+
+/* --- Charts -------------------------------------------------------------- */
+.seg {
+  display: inline-flex;
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+}
+
+.seg button {
+  padding: 7px 13px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+}
+
+.seg button:last-child { border-right: 0; }
+.seg button[aria-checked=true] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; color: var(--mute); font-size: 11.5px; }
+
+/* A one-line definition under a card, such as what cold and warm overhead mean. */
+.legend-line { margin: 12px 0 0; color: var(--mute); font-size: 11.5px; line-height: 1.6; }
+.sw { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+
+svg { display: block; width: 100%; height: auto; }
+
+/* On a phone the chart would shrink its labels to a few pixels, so it keeps a
+   readable width and the box scrolls sideways instead. */
+@media (max-width: 700px) {
+  #chart, #plots { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #chart svg, #plots svg { min-width: 540px; }
+}
+svg text { fill: var(--ink); font: 12px system-ui, sans-serif; }
+svg .m { fill: var(--mute); }
+svg .gl { stroke: var(--line); }
+
+/* --- Notices ------------------------------------------------------------- */
+.note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--warnbg);
+  color: var(--warn);
+  font-size: 12.5px;
+}
+
+/* Saving sits with the results: the row appears only once a run has finished. */
+.save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.save-row .field { flex: 1 1 220px; max-width: 320px; }
+.save-row .btn { flex: 0 0 auto; }
+
+/* The row is display:flex, which would beat the hidden attribute's own rule, so the
+   hidden state has to be said again here. */
+.save-row[hidden] { display: none; }
+
+/* Dataset-wide overhead: a separate block under the results table, so it reads as
+   one figure per transport rather than another column of the table above. */
+.ov {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.ov .hint { margin: 0 0 8px; }
+
+.err { margin-top: 8px; color: var(--bad); font-size: 13px; white-space: pre-line; }
+.err:empty { display: none; }
+
+.sum { margin: 12px 0 0; color: var(--ink); font-size: 13px; }
+.empty { margin: 0; padding: 44px 0; color: var(--mute); text-align: center; }
+.hint { color: var(--mute); font-size: 12px; font-weight: 450; line-height: 1.5; }
+
+/* --- Wider screens ------------------------------------------------------- */
+@media (min-width: 900px) {
+  /* The dataset card's three controls read best on one row once there is room. */
+  .fields.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* --- Small screens ------------------------------------------------------- */
+@media (max-width: 760px) {
+  main { padding: 18px 14px 52px; }
+  .hero { padding: 22px 20px 24px; border-radius: 15px; }
+  .card { padding: 16px; }
+  .field.grow { grid-column: span 1; }
+}
+
+@media (max-width: 520px) {
+  main { padding: 12px 10px 40px; }
+  .hero { padding: 20px 16px 22px; }
+  h1 { font-size: 23px; }
+  .fields, .fields.three { grid-template-columns: 1fr; }
+  .choices { grid-template-columns: 1fr; }
+  .choice { min-height: 0; padding: 14px 15px; }
+  .choice-title { font-size: 16px; }
+  /* On a phone the switch bar stays on one line, so it takes as little of the
+     screen as possible while it is stuck to the top. */
+  .chooser.compact { padding: 8px; }
+  .chooser.compact .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .chooser.compact .choice { padding: 8px 10px; }
+  .chooser.compact .choice-title { font-size: 12.5px; line-height: 1.3; }
+  .picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opt { min-height: 0; padding: 12px 13px; }
+  .opt span { font-size: 11.5px; line-height: 1.45; }
+  .actionbar .push, .toolbar-row .push { margin-left: 0; }
+  .actionbar .btn, .toolbar-row .btn { flex: 1 1 auto; }
+  /* The dataset tables fit a phone if their cells may wrap and the type is a size
+     smaller, so they wrap instead of being cut off at the card edge. */
+  #dataset-rows, #dataset-results, #dataset-overhead-table { font-size: 11.5px; }
+
+  #dataset-rows th, #dataset-rows td,
+  #dataset-results th, #dataset-results td,
+  #dataset-overhead-table th, #dataset-overhead-table td {
+    padding: 7px 4px;
+    white-space: normal;
+  }
+
+  #dataset-results th, #dataset-overhead-table th { font-size: 10px; }
+
+  /* Six columns of numbers is the widest of the three, so it gets the tighter cell. */
+  #dataset-results th, #dataset-results td { padding: 7px 3px; }
+  .save-row .field { flex: 1 1 100%; max-width: none; }
+  .save-row .btn { flex: 1 1 100%; }
+  th, td { padding: 8px 7px; }
+}
+
+/* Respect a user who asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+  .btn:hover, .opt:hover { transform: none; }
+}

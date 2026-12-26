@@ -1,0 +1,5 @@
+transport,cold_packets,cold_bytes,warm_packets_per_query,warm_bytes_per_query
+classic,2,168,2.0,168.4
+dot,17,3304,2.2,277.6
+doh,23,4141,7.2,743.9
+doq,10,6828,3.6,621.5

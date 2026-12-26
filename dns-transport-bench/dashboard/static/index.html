@@ -4,104 +4,275 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DNS transport dashboard</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <header>
+
+  <!-- Page header. -->
+  <header class="hero">
+    <p class="eyebrow">DNS TRANSPORT LAB</p>
     <h1>DNS transport dashboard</h1>
-    <p class="sub">Look up a domain over plain DNS, DNS-over-TLS, DNS-over-HTTPS and DNS-over-QUIC in our Docker lab, then measure latency and overhead.</p>
   </header>
 
-  <section class="card" aria-label="Lookup">
-    <div class="row">
-      <div class="field grow"><label for="name">Domain</label><input id="name" type="text" value="example.com" autocomplete="off" spellcheck="false"></div>
-      <div class="field"><label for="runs">Repeats</label>
-        <select id="runs"><option>5</option><option selected>10</option><option>20</option></select></div>
-      <label class="check"><input id="ov" type="checkbox" checked> Measure overhead <span class="hint">(packets and bytes, ~5 s per transport)</span></label>
+  <!-- The start of the page: choose a section. Only the chosen one is put on the
+       page; the other is not rendered at all until it is chosen, and the chooser
+       stays here so switching does not need a reload. -->
+  <section class="card chooser" id="chooser" aria-label="Choose a section">
+    <div class="card-head">
+      <h2 id="h-choose">Choose what to measure</h2>
     </div>
-    <div class="chips">Examples:
-      <button class="chip" data-n="example.com">example.com</button>
-      <button class="chip" data-n="google.com">google.com</button>
-      <button class="chip" data-n="wikipedia.org">wikipedia.org</button>
-      <button class="chip" data-n="host1.bench.test">host1.bench.test (lab zone)</button>
-    </div>
-  </section>
-
-  <section class="card" aria-label="Network conditions">
-    <h2>Network conditions <span class="hint">between this dashboard and the four resolvers</span></h2>
-    <div class="row">
-      <div class="field grow"><label for="delay">Round-trip delay: <b id="dv">0</b> ms</label><input id="delay" type="range" min="0" max="200" step="10" value="0"></div>
-      <div class="field grow"><label for="loss">Packet loss: <b id="lv">0</b> %</label><input id="loss" type="range" min="0" max="10" step="1" value="0"></div>
-      <div class="btns"><button id="apply" class="btn">Apply</button><button id="reset" class="btn ghost">Reset</button></div>
-    </div>
-    <div id="nstate" class="hint"></div>
-  </section>
-
-  <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="single">Single transport</button>
-    <button role="tab" aria-selected="false" data-tab="compare">Compare</button>
-    <button role="tab" aria-selected="false" data-tab="enc">Encryption</button>
-  </div>
-
-  <!-- ===== Single transport ===== -->
-  <section id="tab-single" class="panel">
-    <div class="picker" id="picker"></div>
-    <div class="actionbar"><button id="s-go" class="btn">Run</button><span id="s-status" class="hint"></span></div>
-    <div id="s-err" class="err"></div>
-    <div id="s-out" hidden>
-      <div class="grid2">
-        <div class="card flat"><h2>Latency <span class="hint">milliseconds</span></h2>
-          <table id="s-lat"></table></div>
-        <div class="card flat"><h2>Overhead on the wire</h2>
-          <table id="s-ov"></table></div>
-      </div>
-      <div class="card flat"><h2>Answer</h2><div id="s-ans" class="mono"></div></div>
-      <div class="card flat"><h2>Every measured query <span class="hint">each dot is one query, the bar is the median</span></h2>
-        <div id="s-plot"></div></div>
-      <p class="hint">Cold = a new connection for every query (handshakes included). Warm = one connection reused. Overhead cold = the whole connection for one query; warm = the extra cost of one more query on an open connection. Bytes are full Ethernet frames, including ACK-only packets.</p>
-      <div id="s-note" class="note" hidden></div>
+    <div class="choices" role="group" aria-label="Sections">
+      <button type="button" class="choice" data-s="single" aria-pressed="false">
+        <span class="choice-kicker">Section 1</span>
+        <span class="choice-title">One domain, every transport</span>
+        <span class="choice-desc">One name over Do53, DoT, DoH and DoQ.</span>
+      </button>
+      <button type="button" class="choice" data-s="dataset" aria-pressed="false">
+        <span class="choice-kicker">Section 2</span>
+        <span class="choice-title">Dataset</span>
+        <span class="choice-desc">A list of domains, run one after another.</span>
+      </button>
     </div>
   </section>
 
-  <!-- ===== Compare ===== -->
-  <section id="tab-compare" class="panel" hidden>
-    <div class="actionbar">
-      <span class="lbl">Compare:</span>
-      <span id="c-sel" class="toggles"></span>
-      <button id="c-go" class="btn">Run comparison</button><span id="c-status" class="hint"></span>
-      <button id="c-csv" class="btn ghost right">Save CSV</button>
-    </div>
-    <div id="c-err" class="err"></div>
-    <div class="card flat">
-      <div class="seg" id="metric" role="radiogroup" aria-label="Chart metric">
-        <button role="radio" aria-checked="true" data-m="lat">Latency (ms)</button>
-        <button role="radio" aria-checked="false" data-m="bytes">Bytes on the wire</button>
-        <button role="radio" aria-checked="false" data-m="pkts">Packets</button>
-      </div>
-      <div id="c-chart"><p class="empty">Tick the transports you want and press “Run comparison”.</p></div>
-      <div class="legend"><span><i class="sw" style="background:var(--cold)"></i>Cold: new connection for every query</span><span><i class="sw" style="background:var(--c-dot)"></i>Warm: connection reused (Do53 has none)</span></div>
-    </div>
-    <div class="card flat"><div class="scroll"><table id="c-tbl"></table></div>
-      <p id="c-sum" class="sum"></p></div>
-    <div id="c-note" class="note" hidden></div>
-  </section>
+  <!-- The chosen section is put here, and nothing else ever is. Empty until one
+       of the two above is chosen. -->
+  <div id="stage"></div>
 
-  <!-- ===== Encryption ===== -->
-  <section id="tab-enc" class="panel" hidden>
-    <div class="card flat">
-      <h2>What can someone on the network see?</h2>
-      <table class="enc">
-        <tr><td><i class="dot" style="background:var(--c-classic)"></i>Do53</td><td>Everything: the domain you asked for and the answer, in plain text.</td></tr>
-        <tr><td><i class="dot" style="background:var(--c-dot)"></i>DoT</td><td>That you talk to a resolver on port 853 (easy to spot and block). The query and answer are encrypted.</td></tr>
-        <tr><td><i class="dot" style="background:var(--c-doh)"></i>DoH</td><td>An HTTPS connection to the resolver on port 443; it looks like web traffic. The query and answer are encrypted.</td></tr>
-        <tr><td><i class="dot" style="background:var(--c-doq)"></i>DoQ</td><td>A QUIC connection to the resolver on UDP 853. The query and answer are encrypted.</td></tr>
-      </table>
-      <p class="hint">In all three encrypted cases the resolver's name is still visible during the handshake, and the resolver itself still sees your queries. Our packet captures confirm it: the queried name appears in the Do53 capture and in none of the others.</p>
-      <p class="hint">Encryption protects the path between you and the resolver. It does not hide what you ask from the resolver, and it does not protect the hop from the resolver to the authoritative servers.</p>
-    </div>
-  </section>
 </main>
+
+<!-- ====================================================================
+     Network conditions. One card, built once and moved into whichever
+     section is on screen: there is one tc setting behind it, so a copy per
+     section would only let the two disagree.
+     ==================================================================== -->
+<template id="tpl-netem">
+  <section class="card" aria-labelledby="h-net">
+    <div class="card-head">
+      <h2 id="h-net">Network conditions</h2>
+    </div>
+    <div class="cond">
+      <div class="field">
+        <label for="delay">Round-trip delay (ms)</label>
+        <input id="delay" type="number" min="0" max="1000" step="1" value="0">
+      </div>
+      <div class="field">
+        <label for="loss">Packet loss (%)</label>
+        <input id="loss" type="number" min="0" max="50" step="0.1" value="0">
+      </div>
+      <div class="actionbar">
+        <button id="apply" class="btn">Apply</button>
+        <button id="reset" class="btn ghost">Reset</button>
+      </div>
+    </div>
+    <p id="nstate" class="state" aria-live="polite">No added delay or loss.</p>
+  </section>
+</template>
+
+<!-- ====================================================================
+     Section 1: one domain over the transports you tick.
+     ==================================================================== -->
+<template id="tpl-single">
+  <section class="section" aria-labelledby="h-single">
+    <div class="section-head">
+      <p class="kicker">SECTION 1</p>
+      <h2 id="h-single">One domain, every transport</h2>
+    </div>
+
+    <!-- Network conditions is moved in here while this section is showing. -->
+    <div class="netem-slot"></div>
+
+    <!-- What to measure and how many times. -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Query</h3>
+      </div>
+      <div class="fields">
+        <div class="field grow">
+          <label for="name">Domain</label>
+          <input id="name" type="text" value="google.com" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="runs">Repeats</label>
+          <input id="runs" type="number" min="1" max="1000" value="10">
+        </div>
+        <div class="field">
+          <label for="mode">Test mode</label>
+          <select id="mode">
+            <option value="both">Cold and warm</option>
+            <option value="cold">Cold only</option>
+            <option value="warm">Warm only</option>
+          </select>
+        </div>
+      </div>
+      <label class="check">
+        <input id="ov" type="checkbox" checked>
+        <span>Measure overhead <span class="hint">about 5 s per transport</span></span>
+      </label>
+    </div>
+
+    <!-- Which transports to measure. Each card is a toggle: ticked cards run. -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Transports</h3>
+      </div>
+      <div class="picker" id="picker" role="group" aria-label="Transports"></div>
+      <div class="actionbar">
+        <button id="run" class="btn">Run</button>
+        <span id="run-status" class="hint status" aria-live="polite"></span>
+        <button id="run-csv" class="btn ghost push">Save CSV</button>
+      </div>
+      <div id="run-err" class="err" role="alert"></div>
+    </div>
+
+    <!-- Results: filled in by app.js as each transport lands. -->
+    <div id="run-out" hidden>
+      <div class="card">
+        <div class="seg" id="metric" role="radiogroup" aria-label="Chart metric">
+          <button role="radio" aria-checked="true" data-m="lat">Latency (ms)</button>
+          <button role="radio" aria-checked="false" data-m="bytes">Bytes on the wire</button>
+          <button role="radio" aria-checked="false" data-m="pkts">Packets</button>
+        </div>
+        <div id="chart"><p class="empty">Tick the transports you want and press “Run”.</p></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--cold)"></i>Cold: new connection for every query</span>
+          <span><i class="sw" style="background:var(--c-dot)"></i>Warm: connection reused (Do53 has none)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Comparison</h3>
+        <div class="scroll"><table id="tbl"></table></div>
+        <p id="sum" class="sum"></p>
+        <div id="note" class="note" hidden></div>
+      </div>
+
+      <div class="card">
+        <h3>Latency spread</h3>
+        <div class="scroll"><table id="lat"></table></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Every measured query</h3>
+        </div>
+        <div id="plots"></div>
+        <p class="legend-line">Overhead cold = the whole connection for one query; warm = one more query on an open connection. Bytes are full Ethernet frames, including ACK-only packets.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Answer</h3>
+        </div>
+        <div id="answers"></div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<!-- ====================================================================
+     Section 2: a list of domains, run one after another.
+     ==================================================================== -->
+<template id="tpl-dataset">
+  <section class="section" aria-labelledby="h-dataset">
+    <div class="section-head">
+      <p class="kicker">SECTION 2</p>
+      <h2 id="h-dataset">Dataset</h2>
+    </div>
+
+    <!-- Network conditions is moved in here while this section is showing. -->
+    <div class="netem-slot"></div>
+
+    <!-- Pick or import a dataset. The rows are shown read-only: a dataset is
+         chosen or imported as a file, never edited on the page. -->
+    <div class="card dataset-card">
+      <div class="card-head">
+        <h3>Choose a dataset</h3>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <label for="dataset-list">Saved and built-in datasets</label>
+          <select id="dataset-list"><option value="">Choose a dataset</option></select>
+        </div>
+        <div class="field">
+          <label for="dataset-file">Import a file</label>
+          <input id="dataset-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+          <button class="dataset-import-trigger btn ghost" type="button">Choose a file…</button>
+        </div>
+      </div>
+      <!-- Shown when the import button is pressed, before the file dialog. -->
+      <div id="dataset-guidance" class="guide" role="status" hidden>
+        <p>The file must have a <b>domain</b> column. <b>runs</b>, <b>transport</b> and <b>mode</b> are optional.</p>
+      </div>
+      <p id="dataset-status" class="hint status" aria-live="polite"></p>
+      <div class="scroll"><table id="dataset-rows"></table></div>
+      <!-- Cleaning report: filled in by app.js after an import or when a saved
+           dataset is opened. -->
+      <div id="dataset-report" class="report" hidden></div>
+    </div>
+
+    <!-- What a blank cell means. These are fallbacks only: a row that fills the
+         cell always wins over them. -->
+    <div class="card">
+      <div class="card-head">
+        <h3>Defaults for blank cells</h3>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <label for="ds-runs">Repeats <span class="tag">fallback</span></label>
+          <input id="ds-runs" type="number" min="1" max="1000" value="10">
+        </div>
+        <div class="field">
+          <label for="ds-mode">Test mode <span class="tag">fallback</span></label>
+          <select id="ds-mode">
+            <option value="both">Cold and warm</option>
+            <option value="cold">Cold only</option>
+            <option value="warm">Warm only</option>
+          </select>
+        </div>
+      </div>
+      <div class="toolbar-row fallback-row">
+        <span class="lbl">Transports <span class="tag">fallback</span></span>
+        <span id="ds-sel" class="toggles"></span>
+      </div>
+      <label class="check">
+        <input id="ds-ov" type="checkbox" checked>
+        <span>Measure overhead <span class="hint">once per transport for the whole run, sampled from the first valid domain, about 5 s per transport</span></span>
+      </label>
+    </div>
+
+    <!-- The run itself: progress, results, and the dataset-wide overhead. -->
+    <div class="card">
+      <div class="actionbar">
+        <button id="dataset-run" class="btn" disabled>Run dataset</button>
+        <span id="dataset-run-status" class="hint status" aria-live="polite"></span>
+      </div>
+      <div class="scroll"><table id="dataset-results"></table></div>
+      <!-- One line naming any row that came back with errors, so dropping the
+           errors column from the table does not hide a failed row. -->
+      <p id="dataset-errors" class="err" role="alert"></p>
+      <!-- Overhead for the whole dataset: one measurement per transport, sampled from
+           the first valid domain. Filled in by app.js and hidden until then. -->
+      <div id="dataset-overhead" class="ov" hidden>
+        <p class="hint" id="dataset-overhead-note"></p>
+        <div class="scroll"><table id="dataset-overhead-table"></table></div>
+      </div>
+      <!-- Saving belongs with the results, so both save actions appear only once a
+           run has finished. -->
+      <div id="dataset-actions" class="save-row" hidden>
+        <div class="field">
+          <label for="dataset-name">Name to save as</label>
+          <input id="dataset-name" type="text" placeholder="My DNS test set">
+        </div>
+        <button id="dataset-save" class="btn ghost">Save dataset</button>
+        <button id="dataset-csv" class="btn ghost">Save dataset results</button>
+      </div>
+    </div>
+  </section>
+</template>
+
 <script src="app.js"></script>
 </body>
 </html>
